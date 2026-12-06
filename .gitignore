@@ -19,6 +19,7 @@ gold_venv/
 .env
 .env.*
 !.env.example
+!.env.v6.example
 
 # Python cache
 __pycache__/
