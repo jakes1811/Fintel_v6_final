@@ -44,7 +44,9 @@
   ],
   "BHARTIARTL": [
     "Bharti Airtel",
-    "Airtel"
+    "Airtel",
+    "Bharti Airtel Limited",
+    "Bharti Airtel Ltd"
   ],
   "ADANIENT": [
     "Adani Enterprises",
@@ -104,7 +106,9 @@
     "Eicher Motors Limited"
   ],
   "ETERNAL": [
-    "Eternal"
+    "Eternal",
+    "Eternal Limited",
+    "Eternal Ltd"
   ],
   "GRASIM": [
     "Grasim Industries",
@@ -152,7 +156,8 @@
   "M&M": [
     "Mahindra and Mahindra",
     "Mahindra & Mahindra",
-    "M&M"
+    "M&M",
+    "Mahindra & Mahindra Limited"
   ],
   "MARUTI": [
     "Maruti Suzuki India",
@@ -192,7 +197,9 @@
   ],
   "TITAN": [
     "Titan Company",
-    "Titan"
+    "Titan",
+    "Titan Company Limited",
+    "Titan Ltd"
   ],
   "TRENT": [
     "Trent"
