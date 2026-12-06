@@ -188,10 +188,15 @@ def read_delta_commit(spark, marker):
         )
     except Exception as exc:
         message = str(exc).lower()
-        cdf_not_available = (
-            "change data feed" in message
-            or "changedatafeed" in message
-            or "change data feed is not enabled" in message
+        cdf_not_available = any(
+            token in message
+            for token in (
+                "change data feed",
+                "changedatafeed",
+                "change_data_feed",
+                "cdf is not enabled",
+                "cdf_not_enabled",
+            )
         )
         if not cdf_not_available:
             raise
