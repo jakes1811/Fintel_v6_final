@@ -107,9 +107,17 @@ def extract_tickers(cleaned_df):
 
         combined_pattern = "|".join(patterns)
 
-        condition = analysis_text.rlike(
-            combined_pattern
-        )
+        condition = analysis_text.rlike(combined_pattern)
+
+        # Avoid attributing group subsidiaries to a listed bank when the
+        # article only names an insurance or asset-management arm.
+        exclusions = {
+            "SBIN": r"(?i)\\bSBI\\s+(Life|General|Mutual\\s+Fund)\\b",
+            "HDFCBANK": r"(?i)\\bHDFC\\s+(Life|ERGO|AMC|Asset\\s+Management)\\b",
+            "ICICIBANK": r"(?i)\\bICICI\\s+(Prudential|Lombard)\\b",
+        }
+        if ticker in exclusions:
+            condition = condition & ~analysis_text.rlike(exclusions[ticker])
 
         ticker_conditions.append(
             when(condition, lit(ticker))
