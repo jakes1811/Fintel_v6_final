@@ -1,0 +1,51 @@
+symbol,company_name,yahoo_symbol,exchange,is_nifty50
+ADANIENT,Adani Enterprises,ADANIENT.NS,NSE,true
+ADANIPORTS,Adani Ports and Special Economic Zone,ADANIPORTS.NS,NSE,true
+APOLLOHOSP,Apollo Hospitals Enterprise,APOLLOHOSP.NS,NSE,true
+ASIANPAINT,Asian Paints,ASIANPAINT.NS,NSE,true
+AXISBANK,Axis Bank,AXISBANK.NS,NSE,true
+BAJAJ-AUTO,Bajaj Auto,BAJAJ-AUTO.NS,NSE,true
+BAJFINANCE,Bajaj Finance,BAJFINANCE.NS,NSE,true
+BAJAJFINSV,Bajaj Finserv,BAJAJFINSV.NS,NSE,true
+BEL,Bharat Electronics,BEL.NS,NSE,true
+BHARTIARTL,Bharti Airtel,BHARTIARTL.NS,NSE,true
+CIPLA,Cipla,CIPLA.NS,NSE,true
+COALINDIA,Coal India,COALINDIA.NS,NSE,true
+DRREDDY,Dr Reddys Laboratories,DRREDDY.NS,NSE,true
+EICHERMOT,Eicher Motors,EICHERMOT.NS,NSE,true
+ETERNAL,Eternal,ETERNAL.NS,NSE,true
+GRASIM,Grasim Industries,GRASIM.NS,NSE,true
+HCLTECH,HCL Technologies,HCLTECH.NS,NSE,true
+HDFCBANK,HDFC Bank,HDFCBANK.NS,NSE,true
+HDFCLIFE,HDFC Life Insurance,HDFCLIFE.NS,NSE,true
+HINDALCO,Hindalco Industries,HINDALCO.NS,NSE,true
+HINDUNILVR,Hindustan Unilever,HINDUNILVR.NS,NSE,true
+ICICIBANK,ICICI Bank,ICICIBANK.NS,NSE,true
+INDUSINDBK,IndusInd Bank,INDUSINDBK.NS,NSE,true
+INFY,Infosys,INFY.NS,NSE,true
+ITC,ITC,ITC.NS,NSE,true
+JIOFIN,Jio Financial Services,JIOFIN.NS,NSE,true
+JSWSTEEL,JSW Steel,JSWSTEEL.NS,NSE,true
+KOTAKBANK,Kotak Mahindra Bank,KOTAKBANK.NS,NSE,true
+LT,Larsen and Toubro,LT.NS,NSE,true
+M&M,Mahindra and Mahindra,M&M.NS,NSE,true
+MARUTI,Maruti Suzuki India,MARUTI.NS,NSE,true
+NESTLEIND,Nestle India,NESTLEIND.NS,NSE,true
+NTPC,NTPC,NTPC.NS,NSE,true
+ONGC,Oil and Natural Gas Corporation,ONGC.NS,NSE,true
+POWERGRID,Power Grid Corporation of India,POWERGRID.NS,NSE,true
+RELIANCE,Reliance Industries,RELIANCE.NS,NSE,true
+SBILIFE,SBI Life Insurance,SBILIFE.NS,NSE,true
+SBIN,State Bank of India,SBIN.NS,NSE,true
+SHRIRAMFIN,Shriram Finance,SHRIRAMFIN.NS,NSE,true
+SUNPHARMA,Sun Pharmaceutical Industries,SUNPHARMA.NS,NSE,true
+TATACONSUM,Tata Consumer Products,TATACONSUM.NS,NSE,true
+TATASTEEL,Tata Steel,TATASTEEL.NS,NSE,true
+TCS,Tata Consultancy Services,TCS.NS,NSE,true
+TECHM,Tech Mahindra,TECHM.NS,NSE,true
+TITAN,Titan Company,TITAN.NS,NSE,true
+TRENT,Trent,TRENT.NS,NSE,true
+ULTRACEMCO,UltraTech Cement,ULTRACEMCO.NS,NSE,true
+WIPRO,Wipro,WIPRO.NS,NSE,true
+BAJAJHLDNG,Bajaj Holdings and Investment,BAJAJHLDNG.NS,NSE,true
+TMPV,Tata Motors Passenger Vehicles,TMPV.NS,NSE,true
