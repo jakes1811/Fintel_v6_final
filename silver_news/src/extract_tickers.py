@@ -1,4 +1,5 @@
 
+import csv
 import json
 import re
 from pathlib import Path
@@ -33,27 +34,46 @@ ALIAS_PATH = (
 # --------------------------------------------------
 
 def load_company_aliases():
-
+    """Merge curated aliases with every company in the verified NSE registry."""
     if not ALIAS_PATH.exists():
-        raise FileNotFoundError(
-            f"Alias file not found: {ALIAS_PATH}"
-        )
+        raise FileNotFoundError(f"Alias file not found: {ALIAS_PATH}")
 
-    with open(
-        ALIAS_PATH,
-        "r",
-        encoding="utf-8"
-    ) as file:
-
+    with ALIAS_PATH.open("r", encoding="utf-8") as file:
         company_aliases = json.load(file)
 
-    print(
-        "Number of companies loaded:",
-        len(company_aliases)
-    )
+    registry_path = PROJECT_ROOT / "Market_ticker" / "security_master.csv"
+    if not registry_path.is_file():
+        raise FileNotFoundError(f"NSE security master not found: {registry_path}")
 
+    with registry_path.open("r", encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
+            ticker = (row.get("symbol") or "").strip().upper()
+            name = (row.get("company_name") or "").strip()
+            if not ticker or not name:
+                continue
+
+            aliases = list(company_aliases.get(ticker, []))
+            aliases.extend([name, name.replace(" and ", " & "), name.replace(" & ", " and ")])
+            # Ticker tokens of at least four alphanumeric characters are useful
+            # identifiers; short/generic tokens are intentionally not inferred.
+            if ticker.isalnum() and len(ticker) >= 4:
+                aliases.append(ticker)
+
+            # Avoid overly broad bank-group aliases that frequently refer to
+            # unrelated financial subsidiaries rather than the listed bank.
+            if ticker == "HDFCBANK":
+                aliases = [alias for alias in aliases if alias.casefold() != "hdfc"]
+            if ticker == "ICICIBANK":
+                aliases = [alias for alias in aliases if alias.casefold() != "icici"]
+
+            seen = set()
+            company_aliases[ticker] = [
+                alias for alias in aliases
+                if alias and not (alias.casefold() in seen or seen.add(alias.casefold()))
+            ]
+
+    print("Number of companies loaded:", len(company_aliases))
     return company_aliases
-
 
 # --------------------------------------------------
 # 3. EXTRACT TICKERS
