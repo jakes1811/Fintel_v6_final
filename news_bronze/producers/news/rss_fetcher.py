@@ -415,7 +415,7 @@ def fetch_initial_news(timeout=HTTP_TIMEOUT_SECONDS, symbols=None):
         start=1
     ):
 
-        print(f"\nCOMPANY {index}/{len(COMPANIES)}")
+        print(f"\nCOMPANY {index}/{len(companies_to_search)}")
 
         try:
 
