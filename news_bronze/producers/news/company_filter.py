@@ -31,6 +31,12 @@ EXCLUDED_PATTERNS = {
         r"\bSBI\s+Life\b",
         r"\bSBI\s+General\b",
         r"\bSBI\s+Mutual\s+Fund\b"
+    ],
+    "HDFCBANK": [
+        r"\bHDFC\s+(Life|ERGO|AMC|Asset\s+Management)\b"
+    ],
+    "ICICIBANK": [
+        r"\bICICI\s+(Prudential|Lombard)\b"
     ]
 }
  
