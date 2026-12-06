@@ -52,6 +52,7 @@ from producers.news.metrics import NewsMetrics
 class NewsProducer:
 
     SEARCH_QUEUE = Path(__file__).resolve().parents[3] / "v6" / "runtime" / "immediate_news_search.jsonl"
+    SEARCH_QUEUE_DIR = Path(__file__).resolve().parents[3] / "v6" / "runtime" / "immediate_news_search"
 
     def __init__(self):
         initialize_database()
@@ -257,50 +258,84 @@ class NewsProducer:
                 f"{kafka_article['headline']}"
             )
 
+    def _process_search_request(self, request):
+        symbol = str(request.get("symbol") or "").strip().upper()
+        company_name = request.get("company_name")
+        if not symbol:
+            return
+        company = COMPANIES.get(symbol, {"name": company_name})
+        articles = fetch_google_news_for_company(symbol, company)
+        selected = get_latest_valid_article(articles, symbol)
+        if selected:
+            self.process_search_results(selected, [symbol])
+            print(f"[IMMEDIATE NEWS] {symbol}: {len(selected)} eligible article(s)")
+        else:
+            print(f"[IMMEDIATE NEWS] {symbol}: no eligible article found; regular polling remains active")
+
     def process_immediate_search_queue(self):
-        """Process dashboard requests without racing concurrent queue appends."""
-        queue = self.SEARCH_QUEUE.resolve()
-        claim = queue.with_suffix(queue.suffix + ".processing")
-        if not claim.exists():
-            if not queue.exists():
-                return
+        """Process atomic per-request files and drain any legacy JSONL queue."""
+        request_dir = self.SEARCH_QUEUE_DIR.resolve()
+        request_dir.mkdir(parents=True, exist_ok=True)
+
+        # New dashboard requests are atomically published as individual files.
+        # Claiming one file cannot race a writer to a different request file.
+        candidates = sorted(request_dir.glob("*.processing"))
+        candidates += sorted(request_dir.glob("*.json"))
+        for candidate in candidates:
+            claim = candidate if candidate.suffix == ".processing" else candidate.with_suffix(".processing")
+            original = candidate.with_suffix(".json")
+            if candidate != claim:
+                try:
+                    candidate.replace(claim)
+                except FileNotFoundError:
+                    continue
+                except OSError as exc:
+                    print(f"[SEARCH QUEUE] Could not claim {candidate.name}: {exc}")
+                    continue
             try:
-                queue.replace(claim)
+                request = json.loads(claim.read_text(encoding="utf-8"))
+                self._process_search_request(request)
+                claim.unlink(missing_ok=True)
+            except Exception as exc:
+                print(f"[IMMEDIATE SEARCH] {claim.name} failed; preserving for retry: {exc}")
+                if not original.exists():
+                    try:
+                        claim.replace(original)
+                    except OSError as move_error:
+                        print(f"[SEARCH QUEUE] Could not restore {claim.name}: {move_error}")
+
+        # Backward compatibility for requests queued by an older dashboard.
+        # New dashboard writes no longer append to this shared JSONL file.
+        queue = self.SEARCH_QUEUE.resolve()
+        legacy_claim = queue.with_suffix(queue.suffix + ".processing")
+        if not legacy_claim.exists() and queue.exists():
+            try:
+                queue.replace(legacy_claim)
             except FileNotFoundError:
                 return
-        try:
-            lines = claim.read_text(encoding="utf-8").splitlines()
-        except OSError as exc:
-            print(f"[SEARCH QUEUE] Read failed; preserving {claim}: {exc}")
+        if not legacy_claim.exists():
             return
+        try:
+            lines = legacy_claim.read_text(encoding="utf-8").splitlines()
+        except OSError as exc:
+            print(f"[SEARCH QUEUE] Legacy queue read failed; preserving it: {exc}")
+            return
+
         remaining = []
         for line in lines:
             if not line.strip():
                 continue
             try:
-                request = json.loads(line)
-                symbol = str(request.get("symbol") or "").strip().upper()
-                company_name = request.get("company_name")
-                if not symbol:
-                    continue
-                company = COMPANIES.get(symbol, {"name": company_name})
-                articles = fetch_google_news_for_company(symbol, company)
-                selected = get_latest_valid_article(articles, symbol)
-                if selected:
-                    self.process_search_results(selected, [symbol])
-                    print(f"[IMMEDIATE NEWS] {symbol}: {len(selected)} eligible article(s)")
-                else:
-                    print(f"[IMMEDIATE NEWS] {symbol}: no eligible article found; regular polling remains active")
+                self._process_search_request(json.loads(line))
             except Exception as exc:
-                print(f"[IMMEDIATE NEWS] Request failed; preserving it for retry: {exc}")
+                print(f"[IMMEDIATE SEARCH] Legacy request failed; preserving it: {exc}")
                 remaining.append(line)
         if remaining:
-            queue.parent.mkdir(parents=True, exist_ok=True)
             with queue.open("a", encoding="utf-8") as handle:
                 for line in remaining:
                     handle.write(line + "\n")
                 handle.flush()
-        claim.unlink(missing_ok=True)
+        legacy_claim.unlink(missing_ok=True)
 
     # ONE INGESTION CYCLE
     # --------------------------------------------------------
