@@ -318,9 +318,6 @@ def process_one_batch(spark):
 
         print("\n========== STEP 10: UPDATE CHECKPOINTS ==========")
         if committed:
-            # News mentions can activate an existing non-Nifty registry symbol
-            # for price collection. Nifty 50 symbols are already always active.
-            activate_price_subscriptions(unique_news_by_ticker_df)
             # Keep the in-memory history aligned with disk only after the output commit succeeds.
             timer.run("Update Historical Cache", register_committed_articles, unique_news_df)
             processed_files = load_processed_files()
@@ -335,6 +332,10 @@ def process_one_batch(spark):
             print("Batch already committed; recovering checkpoints.")
             recover_checkpoints()
             update_delta_version_checkpoint(bronze_filenames)
+
+        # Retry this idempotent side effect even when recovery finds an existing
+        # batch commit (for example, after a stop between commit and activation).
+        activate_price_subscriptions(unique_news_by_ticker_df)
 
         print("\n================================================")
         print("          SILVER NEWS BATCH COMPLETED")
