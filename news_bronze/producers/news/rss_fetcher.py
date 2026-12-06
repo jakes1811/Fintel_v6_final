@@ -85,6 +85,14 @@ def build_company_query(symbol, company, since=None):
 # DATE PARSING
 # ============================================================
 
+def _selected_companies(symbols=None):
+    """Return registry companies restricted to currently active symbols."""
+    if symbols is None:
+        return list(COMPANIES.items())
+    wanted = {str(symbol).strip().upper() for symbol in symbols}
+    return [(symbol, company) for symbol, company in COMPANIES.items() if symbol in wanted]
+
+
 def parse_published_time(entry):
 
     published_parsed = entry.get("published_parsed")
@@ -385,10 +393,11 @@ def process_company_news(
 # INITIAL FULL SEARCH
 # ============================================================
 
-def fetch_initial_news(timeout=HTTP_TIMEOUT_SECONDS):
+def fetch_initial_news(timeout=HTTP_TIMEOUT_SECONDS, symbols=None):
 
     latest_articles = []
     successful_symbols = []
+    companies_to_search = _selected_companies(symbols)
 
     print("\n\n")
     print("#" * 100)
@@ -397,12 +406,12 @@ def fetch_initial_news(timeout=HTTP_TIMEOUT_SECONDS):
 
     print("MODE           : INITIAL FULL SEARCH")
     print("SOURCE         : GOOGLE NEWS RSS")
-    print(f"COMPANIES      : {len(COMPANIES)}")
+    print(f"COMPANIES      : {len(companies_to_search)}")
     print("SELECTION      : ONE LATEST VALID ARTICLE PER COMPANY")
     print("#" * 100)
 
     for index, (symbol, company) in enumerate(
-        COMPANIES.items(),
+        companies_to_search,
         start=1
     ):
 
@@ -431,12 +440,12 @@ def fetch_initial_news(timeout=HTTP_TIMEOUT_SECONDS):
     print("                 INITIAL INGESTION SUMMARY")
     print("#" * 100)
 
-    print(f"Companies Configured : {len(COMPANIES)}")
+    print(f"Companies Configured : {len(companies_to_search)}")
     print(f"Successful Searches  : {len(successful_symbols)}")
     print(f"Companies With News  : {len(latest_articles)}")
     print(
         f"Companies Without News: "
-        f"{len(COMPANIES) - len(latest_articles)}"
+        f"{len(companies_to_search) - len(latest_articles)}"
     )
 
     print("\nLATEST VALID ARTICLE PER COMPANY")
@@ -460,11 +469,13 @@ def fetch_initial_news(timeout=HTTP_TIMEOUT_SECONDS):
 
 def fetch_incremental_news(
     checkpoints,
-    timeout=HTTP_TIMEOUT_SECONDS
+    timeout=HTTP_TIMEOUT_SECONDS,
+    symbols=None
 ):
 
     latest_new_articles = []
     successful_symbols = []
+    companies_to_search = _selected_companies(symbols)
 
     print("\n\n")
     print("#" * 100)
@@ -472,30 +483,35 @@ def fetch_incremental_news(
     print("#" * 100)
 
     for index, (symbol, company) in enumerate(
-        COMPANIES.items(),
+        companies_to_search,
         start=1
     ):
 
         checkpoint_value = checkpoints.get(symbol)
 
-        print(f"\nCOMPANY {index}/{len(COMPANIES)}: {symbol}")
-
-        if not checkpoint_value:
-
-            print("STATUS : NO CHECKPOINT - SKIPPED")
-
-            continue
+        print(f"\nCOMPANY {index}/{len(companies_to_search)}: {symbol}")
 
         try:
-
-            checkpoint = datetime.fromisoformat(
-                checkpoint_value
-            )
-
-            if checkpoint.tzinfo is None:
-                checkpoint = checkpoint.replace(
-                    tzinfo=timezone.utc
+            # A newly registered or activated company has no checkpoint yet.
+            # Run a first lookup instead of silently skipping it.
+            if not checkpoint_value:
+                print("STATUS : NO CHECKPOINT - RUNNING INITIAL LOOKUP")
+                articles = fetch_google_news_for_company(
+                    symbol, company, since=None, timeout=timeout
                 )
+                accepted_articles = get_latest_valid_article(articles, symbol)
+                successful_symbols.append(symbol)
+                if accepted_articles:
+                    latest_new_articles.append(accepted_articles[0])
+                    print_article_details(accepted_articles[0])
+                    print("STATUS : INITIAL VALID ARTICLE FOUND")
+                else:
+                    print("STATUS : NO VALID NEWS FOUND")
+                continue
+
+            checkpoint = datetime.fromisoformat(checkpoint_value)
+            if checkpoint.tzinfo is None:
+                checkpoint = checkpoint.replace(tzinfo=timezone.utc)
 
             articles = fetch_google_news_for_company(
                 symbol,
@@ -561,7 +577,7 @@ def fetch_incremental_news(
     print("                 INCREMENTAL SEARCH SUMMARY")
     print("#" * 100)
 
-    print(f"Companies Configured : {len(COMPANIES)}")
+    print(f"Companies Configured : {len(companies_to_search)}")
     print(f"Successful Searches  : {len(successful_symbols)}")
     print(f"New Valid Articles   : {len(latest_new_articles)}")
 
