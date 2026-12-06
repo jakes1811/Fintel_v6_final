@@ -7,7 +7,7 @@
 - Newly activated symbols without producer checkpoints receive an initial lookup rather than being skipped.
 - Original curated aliases are retained and Silver ticker extraction now merges the same verified registry with the curated alias file.
 - Dashboard company search continues to enqueue immediate news requests and activate the stock subscription.
-- Immediate-news queue processing uses an atomic claim file so concurrent dashboard appends are not overwritten during queue processing.
+- Immediate-news requests are written as separate atomic files; the producer claims each request independently and still drains legacy JSONL requests without losing concurrent dashboard searches.
 - Periodic latest-news snapshot publication has been removed. The article event topic remains the path for newly ingested news.
 - News Bronze remains append-only Delta. Its sink now enables Delta Change Data Feed (CDF) for efficient incremental Silver reads.
 - News Silver continuously discovers Bronze Delta versions, uses CDF inserts after the initial backfill, and retains the existing commit-marker / checkpoint recovery design.
