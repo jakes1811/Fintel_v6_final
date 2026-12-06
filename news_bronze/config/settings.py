@@ -22,19 +22,9 @@ NEWS_TOPIC = os.getenv(
     "raw-news-events"
 )
 
-LATEST_NEWS_TOPIC = os.getenv(
-    "LATEST_NEWS_TOPIC",
-    "latest-news-snapshot"
-)
-
-
 # News polling configuration
 RSS_POLL_INTERVAL_SECONDS = int(
     os.getenv("RSS_POLL_INTERVAL_SECONDS", "600")
-)
-
-SNAPSHOT_PUBLISH_INTERVAL_SECONDS = int(
-    os.getenv("SNAPSHOT_PUBLISH_INTERVAL_SECONDS", "60")
 )
 
 HTTP_TIMEOUT_SECONDS = int(
