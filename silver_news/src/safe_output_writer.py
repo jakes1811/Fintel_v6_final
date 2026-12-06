@@ -50,39 +50,13 @@ def is_batch_committed(batch_id):
 
 def write_dataframe(dataframe, output_path):
 
-    import pyarrow as pa
-    import pyarrow.parquet as pq
-
-    print("\nWriting Parquet using PyArrow...")
-
-    # Create output directory.
-    output_path.mkdir(
-        parents=True,
-        exist_ok=False
-    )
-
-    # Arrow-backed conversion is enabled in the Spark session for faster local transfers.
-    pandas_df = dataframe.toPandas()
-
-    print("Records to write:", len(pandas_df))
-
-    # Convert Pandas DataFrame to PyArrow Table.
-    arrow_table = pa.Table.from_pandas(
-        pandas_df,
-        preserve_index=False
-    )
-
-    # Define Parquet file path.
-    parquet_file = output_path / "part-00000.parquet"
-
-    # Write Parquet file.
-    pq.write_table(
-        arrow_table,
-        parquet_file,
-        compression="snappy"
-    )
-
-    print("Parquet file written:", parquet_file)
+    # Keep data distributed in Spark. Collecting the complete batch into
+    # Pandas on the driver can exhaust memory and makes Silver writes slow.
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    dataframe.write.mode("errorifexists").option(
+        "compression", "snappy"
+    ).parquet(str(output_path))
+    print("Spark Parquet output written:", output_path)
 
 
 # --------------------------------------------------
