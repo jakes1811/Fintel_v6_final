@@ -5,8 +5,7 @@ from kafka import KafkaProducer
 
 from config.settings import (
     KAFKA_BOOTSTRAP_SERVERS,
-    NEWS_TOPIC,
-    LATEST_NEWS_TOPIC
+    NEWS_TOPIC
 )
 
 
@@ -32,14 +31,6 @@ class NewsKafkaPublisher:
             article_id,
             article,
             "NEW ARTICLE"
-        )
-
-    def publish_snapshot(self, symbol, article):
-        return self._publish_to_topic(
-            LATEST_NEWS_TOPIC,
-            symbol,
-            article,
-            "LATEST NEWS SNAPSHOT"
         )
 
     def _publish_to_topic(self, topic, key, value, label):

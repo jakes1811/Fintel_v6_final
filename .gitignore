@@ -19,6 +19,7 @@ gold_venv/
 .env
 .env.*
 !.env.example
+!.env.v6.example
 
 # Python cache
 __pycache__/
@@ -89,3 +90,11 @@ data/audit/
 **/news_checkpoint.json
 data/outbox/
 gitignore
+
+# Runtime search queues and temporary symbol subscriptions
+v6/runtime/
+Market_ticker/runtime/
+news_bronze/shared_data/
+
+# Delta Change Data Feed artifacts
+**/_change_data/

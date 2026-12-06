@@ -139,6 +139,38 @@ class StageTimer:
         print("============================================")
 
 
+def activate_price_subscriptions(news_by_ticker_df):
+    """Activate registered non-Nifty securities mentioned by successfully processed news."""
+    if news_by_ticker_df is None:
+        return 0
+    try:
+        from Market_ticker.dynamic_subscriptions import load_registry, subscribe
+
+        registry = load_registry()
+        ttl_hours = max(1, int(os.getenv("FINTEL_NEWS_MENTION_SUBSCRIPTION_TTL_HOURS", "24")))
+        rows = (
+            news_by_ticker_df.select("ticker")
+            .where(col("ticker").isNotNull() & (trim(col("ticker")) != ""))
+            .distinct()
+            .collect()
+        )
+        activated = 0
+        for row in rows:
+            symbol = str(row["ticker"]).strip().upper()
+            security = registry.get(symbol)
+            if not security or security["is_nifty50"]:
+                continue
+            subscribe(symbol, ttl_hours=ttl_hours, reason="news_mention")
+            activated += 1
+            print(f"[NEWS→PRICE] Activated {symbol} for {ttl_hours} hour(s)")
+        return activated
+    except Exception as exc:
+        # Silver output is already committed independently; price activation
+        # is a recoverable side effect and must not roll back valid news data.
+        print(f"[NEWS→PRICE] Subscription activation warning: {exc}")
+        return 0
+
+
 def process_one_batch(spark):
     """Process all currently available, stable Bronze files using an existing Spark session."""
     timer = StageTimer()
@@ -300,6 +332,10 @@ def process_one_batch(spark):
             print("Batch already committed; recovering checkpoints.")
             recover_checkpoints()
             update_delta_version_checkpoint(bronze_filenames)
+
+        # Retry this idempotent side effect even when recovery finds an existing
+        # batch commit (for example, after a stop between commit and activation).
+        activate_price_subscriptions(unique_news_by_ticker_df)
 
         print("\n================================================")
         print("          SILVER NEWS BATCH COMPLETED")

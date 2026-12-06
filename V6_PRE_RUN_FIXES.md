@@ -1,19 +1,30 @@
 # FinTel V6 pre-run fixes
 
-## Implemented in this package
+## Implemented in this branch
 
-1. Stock Silver loads its allowed NSE symbols from `Market_ticker/security_master.csv` instead of a hard-coded 13-symbol list.
-2. The stock registry distinguishes always-active Nifty 50 symbols (`is_nifty50=true`) from other registered symbols. Other symbols are activated through `dynamic_subscriptions.py` and expire according to their subscription TTL.
-3. The stock producer normalizes timestamp presence at the provider boundary and publishes only currently active symbols that have a cached quote. It no longer waits for every symbol in the entire registry to be fetched before publishing.
-4. Stock, news/Silver and Gold dependency files now use PySpark 4.3.0 and Delta Spark 4.3.1; the stock Silver Kafka connector version is aligned to Spark 4.3.0. Gold requirements include psycopg 3.
+1. News company configuration is loaded from `Market_ticker/security_master.csv` rather than a separate hard-coded 13-symbol configuration.
+2. Nifty 50 entries are always active for news polling. Other registered securities are searched while their temporary dashboard/news-mention subscription is active.
+3. Newly active symbols without a saved news checkpoint receive a first lookup.
+4. The Silver ticker alias loader merges curated aliases with the registered NSE security master.
+5. The periodic latest-news snapshot producer and its Kafka publisher method have been removed. New articles continue to publish to `raw-news-events`.
+6. Dashboard immediate searches are atomically written as individual request files, so a producer cannot overwrite a concurrent new search. The producer also drains legacy JSONL requests left by older app versions.
+7. News Bronze Delta enables Change Data Feed. Silver reads only inserted rows from the new CDF versions after its initial table backfill; a one-time snapshot-difference fallback remains for pre-CDF table versions.
+8. Silver Parquet writing uses Spark's distributed writer instead of converting complete batches to Pandas on the driver.
+9. After a Silver batch is committed, non-Nifty symbols found in its ticker mappings are activated in the shared stock subscription registry for the configured TTL.
+10. The stock producer and Stock Silver code are left unchanged.
 
-## Important behaviour
+## Registry limitation
 
-- The security master currently contains 50 Nifty 50 symbols. A non-Nifty company must first be added to the CSV with its verified NSE symbol, company name and Yahoo symbol before it can be subscribed. This package does not perform external symbol discovery from a search box.
-- The existing stock Silver checkpoint is retained. If the schema or query logic changes materially, validate checkpoint compatibility before production use; do not delete the checkpoint casually.
-- No Stock Bronze has been added. Stock Silver continues to read directly from Kafka. News Bronze remains as in the original project.
-- Gold V4 still uses its existing as-of news lookup; the proposed V6 event-time stream-stream join and preview path are not implemented by these fixes.
+The current security master contains 50 entries and all are currently marked `is_nifty50=true`. This provides the present 50-company always-on universe. It does not automatically discover every NSE-listed company. Add any additional security only after verifying its NSE ticker, company name and Yahoo Finance symbol.
+
+## Runtime notes
+
+- Keep the existing Kafka data, Delta paths and streaming checkpoints. Do not format Kafka storage or delete checkpoints.
+- The first Silver run with no Delta-version checkpoint reads the existing Bronze Delta snapshot once. Later runs use Delta Change Data Feed.
+- If a pre-existing Bronze Delta version range predates CDF enablement, Silver has a one-time snapshot-difference fallback to advance safely to a CDF-enabled version.
+- Periodic snapshot publication is disabled; the existing local latest-news JSON file is not deleted.
+- All Spark dependencies in this branch use PySpark 4.1.1 and Delta Spark 4.3.1.
 
 ## Validation
 
-Run `python -m compileall Market_ticker config gold main_v4.py` from the project root. Then install the appropriate requirements in isolated environments and test Kafka, Spark, Delta and PostgreSQL connectivity before starting the complete pipeline.
+The source and regression tests are updated, but Kafka, Spark/Delta, FinBERT, PostgreSQL, live provider calls and Streamlit have not been run end-to-end in this environment. Run the tests and acceptance checks on the Windows machine before relying on the changes in a live pipeline.
