@@ -119,6 +119,7 @@ def extract_tickers(cleaned_df):
             "HINDUNILVR": r"(?i)\b(hindustan\s+unilever|HUL|FMCG|consumer|shares?|stock|earnings|revenue|quarter|market)\b",
             "M&M": r"(?i)\b(mahindra|automotive|automobile|SUV|tractor|shares?|stock|earnings|revenue|quarter)\b",
             "BEL": r"(?i)\b(bharat\s+electronics|defen[cs]e|radar|shares?|stock|earnings|revenue|order|quarter)\b",
+            "LT": r"(?i)\b(larsen\s+(and|&)\s+toubro|infrastructure|construction|shares?|stock|earnings|revenue|order|quarter)\b",
         }
         if ticker in context_requirements:
             condition = condition & analysis_text.rlike(context_requirements[ticker])
