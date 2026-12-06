@@ -149,28 +149,60 @@ def load_delta_last_committed_version():
 
 
 def read_delta_commit(spark, marker):
-    """Read only rows introduced since the last successfully committed Delta version."""
+    """Read only appended rows since the last committed Bronze Delta version.
+
+    Delta Change Data Feed avoids scanning the whole current and previous table
+    snapshots on every Silver polling cycle. A one-time snapshot-diff fallback is
+    retained for tables whose historical versions predate CDF enablement.
+    """
     try:
         latest_version = int(str(marker).rsplit("_", 1)[-1])
     except (TypeError, ValueError):
         raise ValueError(f"Invalid Delta version marker: {marker}")
+
+    previous_version = load_delta_last_committed_version()
+    if previous_version >= latest_version:
+        return None
 
     current = (
         spark.read.format("delta")
         .option("versionAsOf", latest_version)
         .load(str(BRONZE_DELTA_PATH))
     )
-    previous_version = load_delta_last_committed_version()
-
     if previous_version < 0:
+        # First run: process the existing table once, then use CDF thereafter.
         return current
-    if previous_version >= latest_version:
-        return None
 
-    prior = (
-        spark.read.format("delta")
-        .option("versionAsOf", previous_version)
-        .load(str(BRONZE_DELTA_PATH))
-    )
-    return current.exceptAll(prior)
+    try:
+        changes = (
+            spark.read.format("delta")
+            .option("readChangeFeed", "true")
+            .option("startingVersion", previous_version + 1)
+            .option("endingVersion", latest_version)
+            .load(str(BRONZE_DELTA_PATH))
+        )
+        return (
+            changes
+            .filter(col("_change_type") == "insert")
+            .drop("_change_type", "_commit_version", "_commit_timestamp")
+        )
+    except Exception as exc:
+        message = str(exc).lower()
+        cdf_not_available = (
+            "change data feed" in message
+            or "changedatafeed" in message
+            or "change data feed is not enabled" in message
+        )
+        if not cdf_not_available:
+            raise
 
+        print(
+            "[SILVER NEWS][DELTA] CDF is unavailable for an older version range; "
+            "using a one-time snapshot difference to advance the checkpoint."
+        )
+        prior = (
+            spark.read.format("delta")
+            .option("versionAsOf", previous_version)
+            .load(str(BRONZE_DELTA_PATH))
+        )
+        return current.exceptAll(prior)
