@@ -23,7 +23,14 @@ SHORT_NAME_CONTEXT = {
         "earnings", "results", "market"
     ],
     "HDFC": ["hdfc bank", "bank", "shares", "stock", "earnings", "results", "lending"],
-    "ICICI": ["icici bank", "bank", "shares", "stock", "earnings", "results", "lending"]
+    "ICICI": ["icici bank", "bank", "shares", "stock", "earnings", "results", "lending"],
+    "RELIANCE": ["reliance industries", "ril", "shares", "stock", "earnings", "revenue", "quarter", "jio", "retail", "refinery"],
+    "AIRTEL": ["bharti airtel", "telecom", "5g", "mobile", "network", "shares", "stock", "earnings", "revenue", "market"],
+    "ETERNAL": ["eternal limited", "eternal ltd", "zomato", "blinkit", "food delivery", "shares", "stock", "earnings", "revenue", "profit", "quarter", "market"],
+    "TITAN": ["titan company", "watches", "jewellery", "jewelry", "shares", "stock", "earnings", "revenue", "quarter", "market"],
+    "HUL": ["hindustan unilever", "fmcg", "consumer", "shares", "stock", "earnings", "revenue", "quarter", "market"],
+    "M&M": ["mahindra", "automotive", "automobile", "suv", "tractor", "shares", "stock", "earnings", "revenue", "quarter"],
+    "BEL": ["bharat electronics", "defence", "defense", "radar", "shares", "stock", "earnings", "revenue", "order", "quarter"]
 }
  
  
@@ -39,6 +46,9 @@ EXCLUDED_PATTERNS = {
     ],
     "ICICIBANK": [
         r"\bICICI\s+(Prudential|Lombard)\b"
+    ],
+    "BHARTIARTL": [
+        r"\bAirtel\s+Payments\s+Bank\b"
     ]
 }
  
