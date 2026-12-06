@@ -132,7 +132,7 @@ pip install -r dashboard\req.txt
 Install pytest in the News/Silver environment if it is not already present, then run from the project root:
 
 ```powershell
-python -m pytest news_bronze\tests\test_company_registry.py silver_news\tests\test_company_alias_registry.py silver_news\tests\test_delta_ingestion.py
+python -m pytest news_bronze\tests\test_company_registry.py news_bronze\tests\test_company_filter.py silver_news\tests\test_company_alias_registry.py silver_news\tests\test_delta_ingestion.py
 ```
 
 The repository source and regression tests have been updated, but the full runtime integration has not yet been executed here. Kafka, Hadoop winutils, Java, Spark/Delta, FinBERT model cache, PostgreSQL credentials and provider access must be available on the Windows machine. The 30-minute sustained simulation, 10+ uncached search benchmark, backlog clearance, late-event replay and outage recovery remain operational acceptance tests.
