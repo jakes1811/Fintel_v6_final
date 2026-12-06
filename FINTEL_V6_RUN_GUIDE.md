@@ -7,7 +7,7 @@
 - Live stock providers with fallbacks and a durable JSONL outbox.
 - GBM simulation mode (`FINTEL_PRICE_MODE=simulation`) at a 100 ms target per active symbol, initialized from provider snapshots / previous close.
 - Stock Silver consumes Kafka `stock-prices` directly and writes Silver Delta. There is no Stock Bronze.
-- News Producer retains durable article buffering and handles dashboard immediate-search requests using an atomic claim queue.
+- News Producer retains durable article buffering and handles dashboard immediate-search requests through atomic per-request files (with legacy JSONL queue compatibility).
 - Periodic `latest-news-snapshot` publishing is disabled; new article events continue through `raw-news-events`.
 - Append-only News Bronze Delta sink (`news_bronze/spark_jobs/bronze_news_delta_sink.py`) enables Delta Change Data Feed.
 - News Silver continuously reads inserted rows from Delta CDF after its initial backfill (`FINTEL_NEWS_BRONZE_FORMAT=delta`) and preserves existing commit/checkpoint recovery.
