@@ -95,3 +95,6 @@ gitignore
 v6/runtime/
 Market_ticker/runtime/
 news_bronze/shared_data/
+
+# Delta Change Data Feed artifacts
+**/_change_data/
