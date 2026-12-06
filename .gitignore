@@ -90,3 +90,8 @@ data/audit/
 **/news_checkpoint.json
 data/outbox/
 gitignore
+
+# Runtime search queues and temporary symbol subscriptions
+v6/runtime/
+Market_ticker/runtime/
+news_bronze/shared_data/
