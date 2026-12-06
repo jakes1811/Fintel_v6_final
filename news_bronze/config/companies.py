@@ -5,26 +5,29 @@ preserve familiar names used by the original news producer.
 """
 from __future__ import annotations
 import csv
+import json
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SECURITY_MASTER = PROJECT_ROOT / "Market_ticker" / "security_master.csv"
 
-CURATED_ALIASES = {
-    "RELIANCE": ["Reliance Industries Limited", "Reliance Industries Ltd", "Reliance", "RIL"],
-    "TCS": ["Tata Consultancy Services", "Tata Consultancy", "TCS"],
-    "INFY": ["Infosys Limited", "Infosys Ltd", "Infosys"],
-    "HDFCBANK": ["HDFC Bank Limited", "HDFC Bank Ltd", "HDFC Bank", "HDFC"],
-    "ICICIBANK": ["ICICI Bank Limited", "ICICI Bank Ltd", "ICICI Bank", "ICICI"],
-    "TATASTEEL": ["Tata Steel Limited", "Tata Steel Ltd", "Tata Steel"],
-    "SBIN": ["State Bank of India", "SBI"],
-    "ITC": ["ITC Limited", "ITC Ltd", "ITC"],
-    "SUNPHARMA": ["Sun Pharmaceutical Industries", "Sun Pharmaceutical", "Sun Pharma"],
-    "BHARTIARTL": ["Bharti Airtel Limited", "Bharti Airtel Ltd", "Bharti Airtel", "Airtel"],
-    "ADANIENT": ["Adani Enterprises Limited", "Adani Enterprises Ltd", "Adani Enterprises", "AEL"],
-    "COALINDIA": ["Coal India Limited", "Coal India Ltd", "Coal India", "CIL"],
-    "BAJFINANCE": ["Bajaj Finance Limited", "Bajaj Finance Ltd", "Bajaj Finance"],
-}
+CURATED_ALIAS_PATH = PROJECT_ROOT / "silver_news" / "config" / "company_aliases.json"
+
+
+def _load_curated_aliases() -> dict[str, list[str]]:
+    if not CURATED_ALIAS_PATH.is_file():
+        return {}
+    with CURATED_ALIAS_PATH.open("r", encoding="utf-8") as handle:
+        data = json.load(handle)
+    return {
+        str(symbol).strip().upper(): [str(alias) for alias in aliases if alias]
+        for symbol, aliases in data.items()
+        if isinstance(aliases, list)
+    }
+
+
+CURATED_ALIASES = _load_curated_aliases()
+
 
 def _unique(values: list[str]) -> list[str]:
     seen, result = set(), []
