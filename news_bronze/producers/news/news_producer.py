@@ -191,11 +191,14 @@ class NewsProducer:
         successful_symbols
     ):
 
-        articles_by_company = {
-            article["company_symbol"]: article
-            for article in articles
-            if article.get("company_symbol")
-        }
+        # Fetch helpers return articles newest-first. Keep the first article
+        # for each company so immediate-search batches do not overwrite the
+        # latest result with an older article later in the list.
+        articles_by_company = {}
+        for article in articles:
+            symbol = article.get("company_symbol")
+            if symbol:
+                articles_by_company.setdefault(symbol, article)
 
         pending_ids = self.get_pending_article_ids()
 
