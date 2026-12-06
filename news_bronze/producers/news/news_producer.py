@@ -184,10 +184,6 @@ class NewsProducer:
                 print("Kafka unavailable. Preserving buffer order.")
                 break
 
-    # --------------------------------------------------------
-    # PUBLISH LATEST NEWS SNAPSHOT
-    # --------------------------------------------------------
-
     def process_search_results(
         self,
         articles,
