@@ -3,9 +3,12 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 NEWS_ROOT = Path(__file__).resolve().parents[2]
-while str(NEWS_ROOT) in sys.path:
-    sys.path.remove(str(NEWS_ROOT))
+PROJECT_ROOT = NEWS_ROOT.parent
+for _path in (str(NEWS_ROOT), str(PROJECT_ROOT)):
+    while _path in sys.path:
+        sys.path.remove(_path)
 sys.path.insert(0, str(NEWS_ROOT))
+sys.path.insert(1, str(PROJECT_ROOT))
 
 import time
 import json
@@ -17,7 +20,8 @@ except ImportError:
     pass
 
 from config.companies import COMPANIES
-from config.settings import ( RSS_POLL_INTERVAL_SECONDS, SNAPSHOT_PUBLISH_INTERVAL_SECONDS )
+from config.settings import RSS_POLL_INTERVAL_SECONDS
+from Market_ticker.dynamic_subscriptions import active_symbols
 
 from producers.news.rss_fetcher import (
     fetch_initial_news,
@@ -37,9 +41,7 @@ from producers.news.deduplicator import (
 from producers.news.news_state import (
     is_initial_run,
     load_checkpoints,
-    load_latest_news,
     update_company_checkpoint,
-    update_latest_news,
     print_state_summary,
 )
 from producers.news.kafka_publisher import NewsKafkaPublisher
@@ -186,40 +188,6 @@ class NewsProducer:
     # PUBLISH LATEST NEWS SNAPSHOT
     # --------------------------------------------------------
 
-    def publish_latest_snapshot(self):
-
-        print("\n========== LATEST NEWS SNAPSHOT ==========")
-
-        latest_news = load_latest_news()
-
-        if not latest_news:
-            print("[SNAPSHOT] No latest news available.")
-            return
-
-        published_count = 0
-
-        for symbol, article in latest_news.items():
-
-            if not isinstance(article, dict):
-                continue
-
-            success = self.kafka.publish_snapshot(
-                symbol,
-                article
-            )
-
-            if success:
-                published_count += 1
-
-        print(
-            f"[SNAPSHOT COMPLETED] "
-            f"{published_count}/{len(latest_news)} companies published."
-        )
-
-    # --------------------------------------------------------
-    # PROCESS SEARCH RESULTS
-    # --------------------------------------------------------
-
     def process_search_results(
         self,
         articles,
@@ -254,8 +222,6 @@ class NewsProducer:
 
             # Already published previously.
             if is_article_seen(article_id):
-
-                update_latest_news(symbol, kafka_article)
                 update_company_checkpoint(symbol)
 
                 self.metrics.increment("duplicates_skipped")
@@ -266,8 +232,6 @@ class NewsProducer:
 
             # Already safely stored in the pending disk buffer.
             if article_id in pending_ids:
-
-                update_latest_news(symbol, kafka_article)
                 update_company_checkpoint(symbol)
 
                 print(f"[ALREADY BUFFERED] {symbol}")
@@ -288,7 +252,6 @@ class NewsProducer:
 
             # Update latest news and checkpoint only after
             # successful Kafka acknowledgement or disk buffering.
-            update_latest_news(symbol, kafka_article)
             update_company_checkpoint(symbol)
 
             self.metrics.increment("articles_processed")
@@ -299,39 +262,50 @@ class NewsProducer:
             )
 
     def process_immediate_search_queue(self):
-        """Fetch priority news for dashboard-triggered company searches."""
+        """Process dashboard requests without racing concurrent queue appends."""
         queue = self.SEARCH_QUEUE.resolve()
-        if not queue.exists():
-            return
-        try:
-            lines = queue.read_text(encoding="utf-8").splitlines()
-        except OSError as exc:
-            print(f"[SEARCH QUEUE] Read failed: {exc}"); return
-        if not lines: return
-        remaining=[]
-        for line in lines:
-            try: request=json.loads(line)
-            except json.JSONDecodeError: continue
-            symbol=request.get("symbol"); company_name=request.get("company_name")
+        claim = queue.with_suffix(queue.suffix + ".processing")
+        if not claim.exists():
+            if not queue.exists():
+                return
             try:
-                from config.companies import COMPANIES
-                company=COMPANIES.get(symbol, {"name": company_name})
-                articles=fetch_google_news_for_company(symbol, company)
-                selected=get_latest_valid_article(articles, symbol)
+                queue.replace(claim)
+            except FileNotFoundError:
+                return
+        try:
+            lines = claim.read_text(encoding="utf-8").splitlines()
+        except OSError as exc:
+            print(f"[SEARCH QUEUE] Read failed; preserving {claim}: {exc}")
+            return
+        remaining = []
+        for line in lines:
+            if not line.strip():
+                continue
+            try:
+                request = json.loads(line)
+                symbol = str(request.get("symbol") or "").strip().upper()
+                company_name = request.get("company_name")
+                if not symbol:
+                    continue
+                company = COMPANIES.get(symbol, {"name": company_name})
+                articles = fetch_google_news_for_company(symbol, company)
+                selected = get_latest_valid_article(articles, symbol)
                 if selected:
                     self.process_search_results(selected, [symbol])
                     print(f"[IMMEDIATE NEWS] {symbol}: {len(selected)} eligible article(s)")
                 else:
-                    print(f"[IMMEDIATE NEWS] {symbol}: no eligible article found")
+                    print(f"[IMMEDIATE NEWS] {symbol}: no eligible article found; regular polling remains active")
             except Exception as exc:
-                print(f"[IMMEDIATE NEWS] {symbol} failed; keeping request queued: {exc}")
+                print(f"[IMMEDIATE NEWS] Request failed; preserving it for retry: {exc}")
                 remaining.append(line)
-        tmp=queue.with_suffix('.tmp')
-        tmp.parent.mkdir(parents=True,exist_ok=True)
-        tmp.write_text("\n".join(remaining)+("\n" if remaining else ""),encoding="utf-8")
-        tmp.replace(queue)
+        if remaining:
+            queue.parent.mkdir(parents=True, exist_ok=True)
+            with queue.open("a", encoding="utf-8") as handle:
+                for line in remaining:
+                    handle.write(line + "\n")
+                handle.flush()
+        claim.unlink(missing_ok=True)
 
-    # --------------------------------------------------------
     # ONE INGESTION CYCLE
     # --------------------------------------------------------
 
@@ -347,23 +321,17 @@ class NewsProducer:
             # Replay previously buffered articles first.
             self.replay_buffer()
 
+        active_news_symbols = active_symbols()
+        print(f"Active news companies (Nifty 50 + temporary subscriptions): {len(active_news_symbols)}")
+
         with self.metrics.track("RSS News Search", "producer"):
-            # Initial or incremental search.
             if is_initial_run():
-
-                print("\nMODE: INITIAL FULL SEARCH")
-
-                articles, successful_symbols = fetch_initial_news()
-
+                print("\nMODE: INITIAL SEARCH FOR ACTIVE COMPANIES")
+                articles, successful_symbols = fetch_initial_news(symbols=active_news_symbols)
             else:
-
-                print("\nMODE: INCREMENTAL SEARCH")
-
+                print("\nMODE: INCREMENTAL SEARCH FOR ACTIVE COMPANIES")
                 checkpoints = load_checkpoints()
-
-                articles, successful_symbols = fetch_incremental_news(
-                    checkpoints
-                )
+                articles, successful_symbols = fetch_incremental_news(checkpoints, symbols=active_news_symbols)
 
         print("\n========== SEARCH RESULTS ==========")
 
@@ -390,68 +358,28 @@ class NewsProducer:
 
     def run(self):
         print("FinTel News Producer started.")
-
-        print(f"Companies configured: {len(COMPANIES)}")
-        print(
-            f"RSS fetch interval: "
-            f"{RSS_POLL_INTERVAL_SECONDS} seconds"
-        )
-        print(
-            f"Latest snapshot interval: "
-            f"{SNAPSHOT_PUBLISH_INTERVAL_SECONDS} seconds"
-        )
-
+        print(f"Registered news companies: {len(COMPANIES)}")
+        print(f"RSS polling interval: {RSS_POLL_INTERVAL_SECONDS} seconds")
+        print("Periodic latest-news snapshot publishing: disabled")
         next_fetch = time.monotonic()
-        next_snapshot = time.monotonic()
-
         try:
-
             while True:
-
                 current_time = time.monotonic()
                 try:
                     self.process_immediate_search_queue()
                 except Exception as error:
                     print(f"[IMMEDIATE SEARCH ERROR] {error}")
-
-                # Fetch genuinely new RSS articles every configured interval.
                 if current_time >= next_fetch:
-
                     try:
                         self.run_once()
-
                     except Exception as error:
                         print(f"[RSS CYCLE ERROR] {error}")
-
-                    next_fetch = (
-                        time.monotonic()
-                        + RSS_POLL_INTERVAL_SECONDS
-                    )
-
-                # Publish the latest stored article every minute.
-                if time.monotonic() >= next_snapshot:
-
-                    try:
-                        self.publish_latest_snapshot()
-
-                    except Exception as error:
-                        print(f"[SNAPSHOT ERROR] {error}")
-
-                    next_snapshot = (
-                        time.monotonic()
-                        + SNAPSHOT_PUBLISH_INTERVAL_SECONDS
-                    )
-
+                    next_fetch = time.monotonic() + RSS_POLL_INTERVAL_SECONDS
                 time.sleep(1)
-
         except KeyboardInterrupt:
-
             print("\nStopping FinTel News Producer...")
-
         finally:
-
             self.kafka.close()
-
             print("FinTel News Producer stopped.")
 
 
