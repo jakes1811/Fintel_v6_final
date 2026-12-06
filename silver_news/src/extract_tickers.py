@@ -112,22 +112,22 @@ def extract_tickers(cleaned_df):
         # Avoid attributing group subsidiaries to a listed bank when the
         # article only names an insurance or asset-management arm.
         context_requirements = {
-            "RELIANCE": r"(?i)\\b(reliance\\s+industries|RIL|shares?|stock|earnings|revenue|quarter|Jio|retail|refinery)\\b",
-            "BHARTIARTL": r"(?i)\\b(bharti\\s+airtel|telecom|5G|mobile|network|shares?|stock|earnings|revenue|market)\\b",
-            "ETERNAL": r"(?i)\\b(eternal\\s+(limited|ltd)|Zomato|Blinkit|food\\s+delivery|shares?|stock|earnings|revenue|profit|quarter|market)\\b",
-            "TITAN": r"(?i)\\b(titan\\s+company|watches|jewellery|jewelry|shares?|stock|earnings|revenue|quarter|market)\\b",
-            "HINDUNILVR": r"(?i)\\b(hindustan\\s+unilever|HUL|FMCG|consumer|shares?|stock|earnings|revenue|quarter|market)\\b",
-            "M&M": r"(?i)\\b(mahindra|automotive|automobile|SUV|tractor|shares?|stock|earnings|revenue|quarter)\\b",
-            "BEL": r"(?i)\\b(bharat\\s+electronics|defen[cs]e|radar|shares?|stock|earnings|revenue|order|quarter)\\b",
+            "RELIANCE": r"(?i)\b(reliance\s+industries|RIL|shares?|stock|earnings|revenue|quarter|Jio|retail|refinery)\b",
+            "BHARTIARTL": r"(?i)\b(bharti\s+airtel|telecom|5G|mobile|network|shares?|stock|earnings|revenue|market)\b",
+            "ETERNAL": r"(?i)\b(eternal\s+(limited|ltd)|Zomato|Blinkit|food\s+delivery|shares?|stock|earnings|revenue|profit|quarter|market)\b",
+            "TITAN": r"(?i)\b(titan\s+company|watches|jewellery|jewelry|shares?|stock|earnings|revenue|quarter|market)\b",
+            "HINDUNILVR": r"(?i)\b(hindustan\s+unilever|HUL|FMCG|consumer|shares?|stock|earnings|revenue|quarter|market)\b",
+            "M&M": r"(?i)\b(mahindra|automotive|automobile|SUV|tractor|shares?|stock|earnings|revenue|quarter)\b",
+            "BEL": r"(?i)\b(bharat\s+electronics|defen[cs]e|radar|shares?|stock|earnings|revenue|order|quarter)\b",
         }
         if ticker in context_requirements:
             condition = condition & analysis_text.rlike(context_requirements[ticker])
 
         exclusions = {
-            "SBIN": r"(?i)\\bSBI\\s+(Life|General|Mutual\\s+Fund)\\b",
-            "HDFCBANK": r"(?i)\\bHDFC\\s+(Life|ERGO|AMC|Asset\\s+Management)\\b",
-            "ICICIBANK": r"(?i)\\bICICI\\s+(Prudential|Lombard)\\b",
-            "BHARTIARTL": r"(?i)\\bAirtel\\s+Payments\\s+Bank\\b",
+            "SBIN": r"(?i)\bSBI\s+(Life|General|Mutual\s+Fund)\b",
+            "HDFCBANK": r"(?i)\bHDFC\s+(Life|ERGO|AMC|Asset\s+Management)\b",
+            "ICICIBANK": r"(?i)\bICICI\s+(Prudential|Lombard)\b",
+            "BHARTIARTL": r"(?i)\bAirtel\s+Payments\s+Bank\b",
         }
         if ticker in exclusions:
             condition = condition & ~analysis_text.rlike(exclusions[ticker])
