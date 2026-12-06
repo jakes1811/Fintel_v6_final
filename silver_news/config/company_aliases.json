@@ -59,5 +59,158 @@
   "BAJFINANCE": [
     "Bajaj Finance",
     "Bajaj Finance Limited"
+  ],
+  "ADANIPORTS": [
+    "Adani Ports",
+    "Adani Ports and Special Economic Zone",
+    "Adani Ports SEZ"
+  ],
+  "APOLLOHOSP": [
+    "Apollo Hospitals",
+    "Apollo Hospitals Enterprise"
+  ],
+  "ASIANPAINT": [
+    "Asian Paints",
+    "Asian Paints Limited"
+  ],
+  "AXISBANK": [
+    "Axis Bank",
+    "Axis Bank Limited"
+  ],
+  "BAJAJ-AUTO": [
+    "Bajaj Auto",
+    "Bajaj Auto Limited"
+  ],
+  "BAJAJFINSV": [
+    "Bajaj Finserv",
+    "Bajaj Finserv Limited"
+  ],
+  "BEL": [
+    "Bharat Electronics",
+    "Bharat Electronics Limited"
+  ],
+  "CIPLA": [
+    "Cipla",
+    "Cipla Limited"
+  ],
+  "DRREDDY": [
+    "Dr Reddy's Laboratories",
+    "Dr Reddy's",
+    "Dr Reddys",
+    "Dr. Reddy's"
+  ],
+  "EICHERMOT": [
+    "Eicher Motors",
+    "Eicher Motors Limited"
+  ],
+  "ETERNAL": [
+    "Eternal"
+  ],
+  "GRASIM": [
+    "Grasim Industries",
+    "Grasim"
+  ],
+  "HCLTECH": [
+    "HCL Technologies",
+    "HCL Tech",
+    "HCLTech"
+  ],
+  "HDFCLIFE": [
+    "HDFC Life Insurance",
+    "HDFC Life"
+  ],
+  "HINDALCO": [
+    "Hindalco Industries",
+    "Hindalco"
+  ],
+  "HINDUNILVR": [
+    "Hindustan Unilever",
+    "HUL"
+  ],
+  "INDUSINDBK": [
+    "IndusInd Bank",
+    "IndusInd"
+  ],
+  "JIOFIN": [
+    "Jio Financial Services",
+    "Jio Financial"
+  ],
+  "JSWSTEEL": [
+    "JSW Steel",
+    "JSW Steel Limited"
+  ],
+  "KOTAKBANK": [
+    "Kotak Mahindra Bank",
+    "Kotak Bank"
+  ],
+  "LT": [
+    "Larsen and Toubro",
+    "Larsen & Toubro",
+    "L&T",
+    "L&T Limited"
+  ],
+  "M&M": [
+    "Mahindra and Mahindra",
+    "Mahindra & Mahindra",
+    "M&M"
+  ],
+  "MARUTI": [
+    "Maruti Suzuki India",
+    "Maruti Suzuki"
+  ],
+  "NESTLEIND": [
+    "Nestle India",
+    "Nestlé India"
+  ],
+  "NTPC": [
+    "NTPC"
+  ],
+  "ONGC": [
+    "Oil and Natural Gas Corporation",
+    "Oil & Natural Gas Corporation",
+    "ONGC"
+  ],
+  "POWERGRID": [
+    "Power Grid Corporation of India",
+    "Power Grid"
+  ],
+  "SBILIFE": [
+    "SBI Life Insurance",
+    "SBI Life"
+  ],
+  "SHRIRAMFIN": [
+    "Shriram Finance",
+    "Shriram Finance Limited"
+  ],
+  "TATACONSUM": [
+    "Tata Consumer Products",
+    "Tata Consumer"
+  ],
+  "TECHM": [
+    "Tech Mahindra",
+    "Tech Mahindra Limited"
+  ],
+  "TITAN": [
+    "Titan Company",
+    "Titan"
+  ],
+  "TRENT": [
+    "Trent"
+  ],
+  "ULTRACEMCO": [
+    "UltraTech Cement",
+    "UltraTech"
+  ],
+  "WIPRO": [
+    "Wipro",
+    "Wipro Limited"
+  ],
+  "BAJAJHLDNG": [
+    "Bajaj Holdings and Investment",
+    "Bajaj Holdings"
+  ],
+  "TMPV": [
+    "Tata Motors Passenger Vehicles",
+    "Tata Motors"
   ]
 }
