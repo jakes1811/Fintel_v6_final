@@ -246,7 +246,7 @@ class NewsProducer:
 
                 continue
 
-            # Update latest news and checkpoint only after
+            # Update the company checkpoint only after
             # successful Kafka acknowledgement or disk buffering.
             update_company_checkpoint(symbol)
 
