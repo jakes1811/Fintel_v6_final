@@ -7,7 +7,7 @@
 3. Newly active symbols without a saved news checkpoint receive a first lookup.
 4. The Silver ticker alias loader merges curated aliases with the registered NSE security master.
 5. The periodic latest-news snapshot producer and its Kafka publisher method have been removed. New articles continue to publish to `raw-news-events`.
-6. The immediate-search queue uses a claim/processing file to avoid losing a dashboard request appended while the producer is processing another request.
+6. Dashboard immediate searches are atomically written as individual request files, so a producer cannot overwrite a concurrent new search. The producer also drains legacy JSONL requests left by older app versions.
 7. News Bronze Delta enables Change Data Feed. Silver reads only inserted rows from the new CDF versions after its initial table backfill; a one-time snapshot-difference fallback remains for pre-CDF table versions.
 8. Silver Parquet writing uses Spark's distributed writer instead of converting complete batches to Pandas on the driver.
 9. After a Silver batch is committed, non-Nifty symbols found in its ticker mappings are activated in the shared stock subscription registry for the configured TTL.
