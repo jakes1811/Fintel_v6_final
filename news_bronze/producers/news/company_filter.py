@@ -30,7 +30,8 @@ SHORT_NAME_CONTEXT = {
     "TITAN": ["titan company", "watches", "jewellery", "jewelry", "shares", "stock", "earnings", "revenue", "quarter", "market"],
     "HUL": ["hindustan unilever", "fmcg", "consumer", "shares", "stock", "earnings", "revenue", "quarter", "market"],
     "M&M": ["mahindra", "automotive", "automobile", "suv", "tractor", "shares", "stock", "earnings", "revenue", "quarter"],
-    "BEL": ["bharat electronics", "defence", "defense", "radar", "shares", "stock", "earnings", "revenue", "order", "quarter"]
+    "BEL": ["bharat electronics", "defence", "defense", "radar", "shares", "stock", "earnings", "revenue", "order", "quarter"],
+    "LT": ["larsen & toubro", "larsen and toubro", "infrastructure", "construction", "shares", "stock", "earnings", "revenue", "order", "quarter"]
 }
  
  
@@ -90,7 +91,7 @@ def find_matching_companies(headline, full_text=""):
         aliases = details["aliases"]
  
         # Reject known separate entities, such as SBI Life
-        if has_excluded_entity(headline, symbol):
+        if has_excluded_entity(headline + " " + full_text, symbol):
             continue
  
         headline_match = False
