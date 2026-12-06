@@ -556,7 +556,7 @@ def fetch_incremental_news(
             if not accepted_articles:
 
                 print("STATUS : NO NEW VALID NEWS")
-                print("Existing latest-news record remains unchanged.")
+                print("STATUS : No new qualifying news event.")
 
                 continue
 
