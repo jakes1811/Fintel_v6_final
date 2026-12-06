@@ -21,7 +21,9 @@ SHORT_NAME_CONTEXT = {
         "limited", "ltd", "shares", "stock",
         "hotels", "cigarettes", "FMCG",
         "earnings", "results", "market"
-    ]
+    ],
+    "HDFC": ["hdfc bank", "bank", "shares", "stock", "earnings", "results", "lending"],
+    "ICICI": ["icici bank", "bank", "shares", "stock", "earnings", "results", "lending"]
 }
  
  
